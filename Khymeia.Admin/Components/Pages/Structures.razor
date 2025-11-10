@@ -1,0 +1,74 @@
+﻿@* @page "/strutture"
+@using Khymeia.Core.Models 
+@inject IHttpClientFactory HttpClientFactory 
+
+<PageTitle>Gestione Strutture</PageTitle>
+
+<h3>Gestione Strutture</h3>
+
+@if (structures == null && string.IsNullOrEmpty(errorMessage))
+{
+    <p><em>Caricamento...</em></p>
+}
+else if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert alert-danger" role="alert">
+        <strong>Errore:</strong> @errorMessage
+    </div>
+}
+else if (structures != null && !structures.Any())
+{
+    <p>Nessuna struttura trovata.</p>
+}
+else if (structures != null)
+{
+    <table class="table table-striped">
+        <thead class="thead-dark">
+            <tr>
+                <th>ID</th>
+                <th>Nome</th>
+                <th>Indirizzo</th>
+                <th>Max Pazienti</th>
+                <th>Azioni</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var structure in structures)
+            {
+                <tr>
+                    <td>@structure.Id</td>
+                    <td>@structure.Name</td>
+                    <td>@structure.Address</td>
+                    <td>@structure.MaxActivePatients</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary">Modifica</button>
+                    </td>
+                </tr> 
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<Structures>? structures;
+    private string? errorMessage;
+    private HttpClient? apiHttpClient;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Crea un HttpClient usando il nome "KhymeiaApi" che abbiamo registrato in Program.cs
+        apiHttpClient = HttpClientFactory.CreateClient("KhymeiaApi");
+
+        try
+        {
+            // Chiama l'endpoint GET /api/structures
+            // Usiamo GetFromJsonAsync per convertire automaticamente il JSON
+            structures = await apiHttpClient.GetFromJsonAsync<List<Structures>>("api/structures");
+        }
+        catch (Exception ex)
+        {
+            // Gestisci l'errore se l'API non risponde o dà errore
+            errorMessage = $"Impossibile caricare i dati: {ex.Message}";
+        }
+    }
+} *@

@@ -1,0 +1,6 @@
+@Khymeia.Api_HostAddress = http://localhost:5007
+
+GET {{Khymeia.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
